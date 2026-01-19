@@ -1,0 +1,918 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <title>Senin İçin ❤️</title>
+    <style>
+        /* MOBIL FIRST TASARIM */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            -webkit-tap-highlight-color: transparent;
+            -webkit-touch-callout: none;
+            -webkit-user-select: none;
+            user-select: none;
+        }
+        
+        html, body {
+            width: 100%;
+            height: 100%;
+            overflow: hidden;
+            touch-action: manipulation;
+        }
+        
+        body {
+            background: linear-gradient(135deg, #ffafbd, #ffc3a0);
+            min-height: 100vh;
+            min-height: -webkit-fill-available;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, sans-serif;
+            padding: 15px;
+            padding-bottom: env(safe-area-inset-bottom, 15px);
+            padding-top: env(safe-area-inset-top, 15px);
+        }
+        
+        /* KALP KONTEYNER - MOBIL OPTIMIZE */
+        .hearts-container {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 1;
+            overflow: hidden;
+        }
+        
+        /* GERÇEK KALP ŞEKLİ - MOBIL BOYUT */
+        .heart {
+            position: absolute;
+            width: 60px;
+            height: 60px;
+            opacity: 0.8;
+            filter: drop-shadow(0 0 8px rgba(255, 20, 147, 0.4));
+            pointer-events: auto;
+            cursor: pointer;
+            touch-action: none;
+            will-change: transform, opacity;
+        }
+        
+        /* KÜÇÜK EKRANLAR İÇİN DAHA KÜÇÜK KALPLER */
+        @media (max-width: 360px) {
+            .heart {
+                width: 50px;
+                height: 50px;
+            }
+        }
+        
+        .heart::before,
+        .heart::after {
+            content: '';
+            position: absolute;
+            left: 30px;
+            top: 0;
+            width: 30px;
+            height: 48px;
+            background: linear-gradient(45deg, var(--heart-color-outer, #ff69b4), var(--heart-color-inner, #ff1493));
+            border-radius: 30px 30px 0 0;
+            transform: rotate(-45deg);
+            transform-origin: 0 100%;
+        }
+        
+        .heart::after {
+            left: 0;
+            transform: rotate(45deg);
+            transform-origin: 100% 100%;
+        }
+        
+        /* İÇ KALP */
+        .heart-inner {
+            position: absolute;
+            width: 36px;
+            height: 36px;
+            top: 12px;
+            left: 12px;
+            opacity: 0.9;
+        }
+        
+        .heart-inner::before,
+        .heart-inner::after {
+            width: 18px;
+            height: 28.8px;
+            background: linear-gradient(45deg, var(--heart-color-inner, #ff1493), var(--heart-color-outer, #ff69b4));
+        }
+        
+        /* ANA KONTEYNER */
+        .container {
+            position: relative;
+            width: 100%;
+            max-width: 500px;
+            text-align: center;
+            z-index: 2;
+            padding: 10px;
+        }
+        
+        /* MESAJ KUTUSU - MOBIL UYUMLU */
+        .message-box {
+            background: rgba(255, 255, 255, 0.95);
+            padding: 25px 20px;
+            border-radius: 20px;
+            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.15);
+            margin: 20px auto;
+            animation: heartbeat 2s ease-in-out infinite;
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+            border: 2px solid rgba(255, 182, 193, 0.3);
+            max-width: 90%;
+        }
+        
+        h1 {
+            color: #ff69b4;
+            font-size: 1.8em;
+            margin-bottom: 15px;
+            text-shadow: 1px 1px 3px rgba(0, 0, 0, 0.1);
+            line-height: 1.3;
+            word-wrap: break-word;
+        }
+        
+        .message {
+            font-size: 1.1em;
+            line-height: 1.5;
+            color: #333;
+            margin-bottom: 15px;
+            padding: 0 10px;
+        }
+        
+        .signature {
+            font-style: italic;
+            color: #ff1493;
+            font-weight: 600;
+            font-size: 1.1em;
+            margin-top: 15px;
+        }
+        
+        /* KONTROL BUTONLARI - MOBIL UYUMLU */
+        .controls {
+            margin-top: 25px;
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 12px;
+            width: 100%;
+            max-width: 400px;
+            margin-left: auto;
+            margin-right: auto;
+            padding: 0 10px;
+        }
+        
+        button {
+            background: linear-gradient(45deg, #ff69b4, #ff1493);
+            color: white;
+            border: none;
+            padding: 16px 12px;
+            border-radius: 15px;
+            font-size: 0.95em;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            box-shadow: 0 4px 12px rgba(255, 105, 180, 0.3);
+            min-height: 52px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            -webkit-appearance: none;
+            appearance: none;
+            touch-action: manipulation;
+        }
+        
+        button:active {
+            transform: scale(0.96);
+            box-shadow: 0 2px 8px rgba(255, 105, 180, 0.2);
+        }
+        
+        button:focus {
+            outline: none;
+            box-shadow: 0 0 0 3px rgba(255, 105, 180, 0.3);
+        }
+        
+        /* MOBIL İPUÇLARI */
+        .mobile-tips {
+            color: #666;
+            font-size: 0.85em;
+            margin-top: 20px;
+            padding: 10px 15px;
+            background: rgba(255, 255, 255, 0.8);
+            border-radius: 12px;
+            max-width: 90%;
+            line-height: 1.4;
+        }
+        
+        /* ANİMASYONLAR - PERFORMANS OPTIMIZE */
+        @keyframes float {
+            0%, 100% {
+                transform: translateY(0) rotate(0deg);
+            }
+            50% {
+                transform: translateY(-15px) rotate(3deg);
+            }
+        }
+        
+        @keyframes heartbeat {
+            0% {
+                transform: scale(1);
+            }
+            25% {
+                transform: scale(1.05);
+            }
+            50% {
+                transform: scale(1);
+            }
+            75% {
+                transform: scale(1.03);
+            }
+            100% {
+                transform: scale(1);
+            }
+        }
+        
+        @keyframes tap-effect {
+            0% {
+                transform: scale(0);
+                opacity: 1;
+            }
+            100% {
+                transform: scale(1.5);
+                opacity: 0;
+            }
+        }
+        
+        /* TAP EFEKTİ */
+        .tap-effect {
+            position: absolute;
+            width: 60px;
+            height: 60px;
+            border-radius: 50%;
+            background: radial-gradient(circle, rgba(255,105,180,0.6) 0%, rgba(255,20,147,0) 70%);
+            pointer-events: none;
+            z-index: 1000;
+            animation: tap-effect 0.6s ease-out forwards;
+        }
+        
+        /* LOADING EKRANI */
+        .loading {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(135deg, #ffafbd, #ffc3a0);
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            z-index: 10000;
+            transition: opacity 0.5s;
+        }
+        
+        .loading-spinner {
+            width: 60px;
+            height: 60px;
+            border: 4px solid rgba(255, 255, 255, 0.3);
+            border-top: 4px solid #ff69b4;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+            margin-bottom: 20px;
+        }
+        
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+        
+        /* DİKEY MOD İÇİN OPTIMIZASYON */
+        @media (orientation: portrait) {
+            .controls {
+                grid-template-columns: repeat(2, 1fr);
+            }
+            
+            .message-box {
+                padding: 20px 15px;
+            }
+            
+            h1 {
+                font-size: 1.6em;
+            }
+        }
+        
+        /* YATAY MOD İÇİN OPTIMIZASYON */
+        @media (orientation: landscape) and (max-height: 500px) {
+            body {
+                padding: 10px;
+            }
+            
+            .container {
+                max-width: 90%;
+            }
+            
+            .message-box {
+                padding: 15px;
+                margin: 10px auto;
+            }
+            
+            h1 {
+                font-size: 1.4em;
+                margin-bottom: 10px;
+            }
+            
+            .controls {
+                grid-template-columns: repeat(4, 1fr);
+                gap: 8px;
+                margin-top: 15px;
+            }
+            
+            button {
+                padding: 12px 8px;
+                font-size: 0.85em;
+                min-height: 45px;
+            }
+        }
+        
+        /* SAFE AREA DESTEĞİ - NOTCH'LU TELEFONLAR */
+        @supports (padding: max(0px)) {
+            body {
+                padding-left: max(15px, env(safe-area-inset-left));
+                padding-right: max(15px, env(safe-area-inset-right));
+            }
+        }
+        
+        /* DARK MOD DESTEĞİ */
+        @media (prefers-color-scheme: dark) {
+            body {
+                background: linear-gradient(135deg, #d45d79, #d89a80);
+            }
+            
+            .message-box {
+                background: rgba(30, 30, 30, 0.95);
+                color: #fff;
+            }
+            
+            .message {
+                color: #eee;
+            }
+            
+            .mobile-tips {
+                background: rgba(30, 30, 30, 0.8);
+                color: #ccc;
+            }
+        }
+        
+        /* YÜKSEK ÇÖZÜNÜRLÜKLÜ EKRANLAR */
+        @media (-webkit-min-device-pixel-ratio: 2), (min-resolution: 192dpi) {
+            .heart {
+                filter: drop-shadow(0 0 4px rgba(255, 20, 147, 0.4));
+            }
+        }
+        
+        /* ÇOK KÜÇÜK EKRANLAR */
+        @media (max-height: 600px) {
+            .heart {
+                width: 45px;
+                height: 45px;
+            }
+            
+            .heart-inner {
+                width: 27px;
+                height: 27px;
+                top: 9px;
+                left: 9px;
+            }
+            
+            h1 {
+                font-size: 1.5em;
+            }
+            
+            button {
+                padding: 14px 10px;
+                min-height: 48px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- LOADING EKRANI -->
+    <div class="loading" id="loadingScreen">
+        <div class="loading-spinner"></div>
+        <div style="color: #ff69b4; font-size: 1.2em; margin-top: 10px;">Kalpler yükleniyor... ❤️</div>
+    </div>
+    
+    <!-- KALPLER -->
+    <div class="hearts-container" id="heartsContainer"></div>
+    
+    <!-- ANA İÇERİK -->
+    <div class="container">
+        <div class="message-box">
+            <h1>❤️ Seni çok seviyorum ❤️</h1>
+            <div class="message">
+                Bir yıldız gökte kayıp giderken<br>
+                Islak bir yolda yalnız yürürken<br>
+                Bambaşka bir şeyi düşünürken aklımdasın<br>
+               
+            </div>
+            <div class="signature">Dokunuşun her şeyi güzelleştiriyor...</div>
+        </div>
+        
+        <!-- MOBIL KONTROLLER -->
+        <div class="controls">
+            <button onclick="addMoreHearts()">
+                <span style="font-size: 1.2em;">❤️</span>
+                <span>Kalpler</span>
+            </button>
+            <button onclick="changeColors()">
+                <span style="font-size: 1.2em;">🌈</span>
+                <span>Renkler</span>
+            </button>
+            <button onclick="createHeartExplosion()">
+                <span style="font-size: 1.2em;">💖</span>
+                <span>Patlat</span>
+            </button>
+            <button onclick="resetHearts()">
+                <span style="font-size: 1.2em;">🔄</span>
+                <span>Yenile</span>
+            </button>
+        </div>
+        
+        <!-- MOBIL İPUÇLARI -->
+        <div class="mobile-tips">
+            💡 İpucu: Kalplere dokunun, ekrana basılı tutun, sürükleyin!
+            <br>
+            📱 Telefonunuzu sallayınca da sürpriz olabilir 😉
+        </div>
+    </div>
+
+    <script>
+        // MOBIL OPTIMIZASYON
+        'use strict';
+        
+        // PERFORMANS İÇİN DEĞİŞKENLER
+        const MOBILE_MAX_HEARTS = 15;
+        const HEART_SIZES = [40, 50, 60, 70];
+        const HEART_COLORS = [
+            { inner: '#ff1493', outer: '#ff69b4' },
+            { inner: '#ff69b4', outer: '#ffb6c1' },
+            { inner: '#dc143c', outer: '#ff6347' },
+            { inner: '#c71585', outer: '#db7093' },
+            { inner: '#ff6b6b', outer: '#ff9e9e' },
+            { inner: '#ff2e63', outer: '#ff9a9e' }
+        ];
+        
+        // TOUCH EVENT DESTEĞİ
+        let isTouchDevice = 'ontouchstart' in window || navigator.maxTouchPoints > 0;
+        let lastTouchTime = 0;
+        const TOUCH_DELAY = 300;
+        
+        // KALP SINIFI - MOBIL OPTIMIZE
+        class MobileHeart {
+            constructor(x, y, sizeIndex = 1) {
+                this.x = x;
+                this.y = y;
+                this.size = HEART_SIZES[sizeIndex];
+                this.element = null;
+                this.colorIndex = Math.floor(Math.random() * HEART_COLORS.length);
+                this.speed = 0.5 + Math.random() * 0.5;
+                this.direction = Math.random() > 0.5 ? 1 : -1;
+                this.rotation = Math.random() * 360;
+                this.lastUpdate = performance.now();
+                this.isDragging = false;
+                this.createHeart();
+            }
+            
+            createHeart() {
+                const heart = document.createElement('div');
+                heart.className = 'heart';
+                
+                // BOYUT VE POZİSYON
+                heart.style.width = `${this.size}px`;
+                heart.style.height = `${this.size}px`;
+                heart.style.left = `${this.x}px`;
+                heart.style.top = `${this.y}px`;
+                
+                // RENK
+                const colors = HEART_COLORS[this.colorIndex];
+                heart.style.setProperty('--heart-color-outer', colors.outer);
+                heart.style.setProperty('--heart-color-inner', colors.inner);
+                
+                // ANİMASYON
+                heart.style.animation = `float ${3 + Math.random() * 4}s ease-in-out infinite`;
+                heart.style.animationDelay = `${Math.random() * 2}s`;
+                heart.style.transform = `rotate(${this.rotation}deg)`;
+                
+                // İÇ KALP
+                this.createInnerHeart(heart, colors);
+                
+                // TOUCH/MOUSE EVENT'LERİ
+                this.addTouchEvents(heart);
+                
+                this.element = heart;
+                return heart;
+            }
+            
+            createInnerHeart(container, colors) {
+                const innerHeart = document.createElement('div');
+                innerHeart.className = 'heart heart-inner';
+                container.appendChild(innerHeart);
+            }
+            
+            addTouchEvents(heart) {
+                // TOUCH START
+                const handleStart = (e) => {
+                    e.preventDefault();
+                    e.stopPropagation();
+                    
+                    const now = Date.now();
+                    if (now - lastTouchTime < TOUCH_DELAY) return;
+                    lastTouchTime = now;
+                    
+                    this.isDragging = true;
+                    heart.style.animationPlayState = 'paused';
+                    heart.style.zIndex = '1000';
+                    heart.style.filter = 'drop-shadow(0 0 15px rgba(255, 20, 147, 0.8))';
+                    
+                    // TAP EFEKTİ
+                    this.createTapEffect(e);
+                    
+                    // HAPTIC FEEDBACK (destekleniyorsa)
+                    if (navigator.vibrate) {
+                        navigator.vibrate(30);
+                    }
+                };
+                
+                // TOUCH MOVE
+                const handleMove = (e) => {
+                    if (!this.isDragging) return;
+                    
+                    e.preventDefault();
+                    const touch = e.touches ? e.touches[0] : e;
+                    
+                    this.x = touch.clientX - this.size / 2;
+                    this.y = touch.clientY - this.size / 2;
+                    
+                    heart.style.left = `${this.x}px`;
+                    heart.style.top = `${this.y}px`;
+                    heart.style.transform = `rotate(${this.rotation}deg) scale(1.2)`;
+                };
+                
+                // TOUCH END
+                const handleEnd = (e) => {
+                    if (!this.isDragging) return;
+                    
+                    this.isDragging = false;
+                    heart.style.animationPlayState = 'running';
+                    heart.style.zIndex = '';
+                    heart.style.filter = 'drop-shadow(0 0 8px rgba(255, 20, 147, 0.4))';
+                    heart.style.transform = `rotate(${this.rotation}deg) scale(1)`;
+                    
+                    // DOKUNMA MESAJI
+                    this.showTouchMessage();
+                };
+                
+                // EVENT LISTENER'LARI EKLE
+                if (isTouchDevice) {
+                    heart.addEventListener('touchstart', handleStart, { passive: false });
+                    heart.addEventListener('touchmove', handleMove, { passive: false });
+                    heart.addEventListener('touchend', handleEnd);
+                } else {
+                    heart.addEventListener('mousedown', handleStart);
+                    heart.addEventListener('mousemove', handleMove);
+                    heart.addEventListener('mouseup', handleEnd);
+                    heart.addEventListener('mouseleave', handleEnd);
+                }
+                
+                // TIKLAMA
+                heart.addEventListener('click', (e) => {
+                    if (e.target === heart) {
+                        this.animateClick();
+                    }
+                });
+            }
+            
+            createTapEffect(e) {
+                const tapX = e.touches ? e.touches[0].clientX : e.clientX;
+                const tapY = e.touches ? e.touches[0].clientY : e.clientY;
+                
+                const effect = document.createElement('div');
+                effect.className = 'tap-effect';
+                effect.style.left = `${tapX - 30}px`;
+                effect.style.top = `${tapY - 30}px`;
+                
+                document.body.appendChild(effect);
+                
+                setTimeout(() => effect.remove(), 600);
+            }
+            
+            showTouchMessage() {
+                const messages = [
+                    "💖 Baltanem",
+                    "❤️ Sevdin mi?",
+                    "💕 seni çok seviyorum",
+                    "💗 canımm",
+                    "💓 Seviliyorsun!",
+                    "💘 Aşkım!"
+                ];
+                
+                const msg = document.createElement('div');
+                msg.textContent = messages[Math.floor(Math.random() * messages.length)];
+                msg.style.cssText = `
+                    position: fixed;
+                    left: 50%;
+                    top: 20%;
+                    transform: translateX(-50%);
+                    background: rgba(255, 105, 180, 0.9);
+                    color: white;
+                    padding: 12px 20px;
+                    border-radius: 25px;
+                    font-weight: bold;
+                    font-size: 1.1em;
+                    z-index: 1001;
+                    animation: float 2s ease-out forwards;
+                    box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+                `;
+                
+                document.body.appendChild(msg);
+                setTimeout(() => msg.remove(), 2000);
+            }
+            
+            animateClick() {
+                this.element.style.transform = `rotate(${this.rotation}deg) scale(1.3)`;
+                
+                setTimeout(() => {
+                    if (!this.isDragging) {
+                        this.element.style.transform = `rotate(${this.rotation}deg) scale(1)`;
+                    }
+                }, 300);
+            }
+            
+            updatePosition(timestamp) {
+                if (this.isDragging) return;
+                
+                const delta = timestamp - this.lastUpdate;
+                this.lastUpdate = timestamp;
+                
+                // YAVAŞ HAREKET
+                this.x += Math.cos(timestamp * 0.001 * this.direction) * this.speed * 0.5;
+                this.y += Math.sin(timestamp * 0.001 * this.direction * 1.2) * this.speed * 0.3;
+                this.rotation += 0.1 * this.direction;
+                
+                // EKRAN SINIRLARI
+                if (this.x < -50) this.x = window.innerWidth;
+                if (this.x > window.innerWidth) this.x = -50;
+                if (this.y < -50) this.y = window.innerHeight;
+                if (this.y > window.innerHeight) this.y = -50;
+                
+                this.element.style.left = `${this.x}px`;
+                this.element.style.top = `${this.y}px`;
+                this.element.style.transform = `rotate(${this.rotation}deg)`;
+            }
+            
+            changeColor() {
+                this.colorIndex = (this.colorIndex + 1) % HEART_COLORS.length;
+                const colors = HEART_COLORS[this.colorIndex];
+                
+                this.element.style.setProperty('--heart-color-outer', colors.outer);
+                this.element.style.setProperty('--heart-color-inner', colors.inner);
+            }
+        }
+        
+        // SİSTEM
+        let hearts = [];
+        let animationId = null;
+        let isShaking = false;
+        let lastShakeTime = 0;
+        
+        // SAYFA YÜKLENDİĞİNDE
+        function init() {
+            createInitialHearts();
+            animateHearts();
+            
+            // LOADING EKRANINI KALDIR
+            setTimeout(() => {
+                const loadingScreen = document.getElementById('loadingScreen');
+                loadingScreen.style.opacity = '0';
+                setTimeout(() => {
+                    loadingScreen.style.display = 'none';
+                }, 500);
+            }, 1000);
+            
+            // SHAKE DEDEKTÖRÜ
+            if (window.DeviceMotionEvent) {
+                window.addEventListener('devicemotion', handleShake);
+            }
+            
+            // ORIENTATION DEĞİŞİKLİĞİ
+            window.addEventListener('orientationchange', handleOrientationChange);
+            
+            // TOUCH START EVENT
+            document.addEventListener('touchstart', handleGlobalTouch, { passive: true });
+            
+            // FULLSCREEN DESTEĞİ
+            document.documentElement.addEventListener('touchstart', () => {
+                // iOS için fullscreen tetikleyici
+            }, { once: true });
+        }
+        
+        function createInitialHearts() {
+            const container = document.getElementById('heartsContainer');
+            container.innerHTML = '';
+            hearts = [];
+            
+            const heartCount = Math.min(MOBILE_MAX_HEARTS, Math.floor(window.innerWidth * window.innerHeight / 40000));
+            
+            for (let i = 0; i < heartCount; i++) {
+                const x = Math.random() * (window.innerWidth - 100) + 50;
+                const y = Math.random() * (window.innerHeight - 100) + 50;
+                const sizeIndex = Math.floor(Math.random() * HEART_SIZES.length);
+                
+                const heart = new MobileHeart(x, y, sizeIndex);
+                container.appendChild(heart.element);
+                hearts.push(heart);
+            }
+        }
+        
+        function animateHearts(timestamp) {
+            hearts.forEach(heart => heart.updatePosition(timestamp));
+            animationId = requestAnimationFrame(animateHearts);
+        }
+        
+        // KONTROL FONKSİYONLARI
+        function addMoreHearts() {
+            if (hearts.length >= MOBILE_MAX_HEARTS * 2) return;
+            
+            const container = document.getElementById('heartsContainer');
+            
+            for (let i = 0; i < 3; i++) {
+                const x = Math.random() * (window.innerWidth - 100) + 50;
+                const y = Math.random() * (window.innerHeight - 100) + 50;
+                const sizeIndex = Math.floor(Math.random() * HEART_SIZES.length);
+                
+                const heart = new MobileHeart(x, y, sizeIndex);
+                container.appendChild(heart.element);
+                hearts.push(heart);
+            }
+            
+            // HAPTIC FEEDBACK
+            if (navigator.vibrate) navigator.vibrate(50);
+        }
+        
+        function changeColors() {
+            hearts.forEach(heart => heart.changeColor());
+            if (navigator.vibrate) navigator.vibrate(20);
+        }
+        
+        function createHeartExplosion() {
+            const centerX = window.innerWidth / 2;
+            const centerY = window.innerHeight / 2;
+            
+            for (let i = 0; i < 5; i++) {
+                setTimeout(() => {
+                    const angle = Math.random() * Math.PI * 2;
+                    const distance = Math.random() * 150 + 50;
+                    const x = centerX + Math.cos(angle) * distance;
+                    const y = centerY + Math.sin(angle) * distance;
+                    
+                    const heart = new MobileHeart(centerX, centerY, 2);
+                    document.getElementById('heartsContainer').appendChild(heart.element);
+                    hearts.push(heart);
+                    
+                    heart.x = x;
+                    heart.y = y;
+                    
+                }, i * 100);
+            }
+            
+            if (navigator.vibrate) navigator.vibrate(100);
+        }
+        
+        function resetHearts() {
+            if (animationId) {
+                cancelAnimationFrame(animationId);
+            }
+            createInitialHearts();
+            animateHearts();
+            if (navigator.vibrate) navigator.vibrate([50, 50, 50]);
+        }
+        
+        // SHAKE DEDEKTÖRÜ
+        function handleShake(event) {
+            const acceleration = event.accelerationIncludingGravity;
+            if (!acceleration) return;
+            
+            const threshold = 15;
+            const currentTime = Date.now();
+            
+            if (currentTime - lastShakeTime > 2000) {
+                const force = Math.abs(acceleration.x) + Math.abs(acceleration.y) + Math.abs(acceleration.z);
+                
+                if (force > threshold && !isShaking) {
+                    isShaking = true;
+                    lastShakeTime = currentTime;
+                    
+                    // SHAKE EFEKTİ
+                    createHeartExplosion();
+                    
+                    // FEEDBACK
+                    if (navigator.vibrate) {
+                        navigator.vibrate([100, 50, 100]);
+                    }
+                    
+                    setTimeout(() => {
+                        isShaking = false;
+                    }, 1000);
+                }
+            }
+        }
+        
+        // ORIENTATION CHANGE
+        function handleOrientationChange() {
+            // EKRANI YENİDEN AYARLA
+            setTimeout(() => {
+                hearts.forEach(heart => {
+                    if (heart.x > window.innerWidth) heart.x = window.innerWidth - 100;
+                    if (heart.y > window.innerHeight) heart.y = window.innerHeight - 100;
+                });
+                
+                // TELEFONU ÇEVİRDİĞİNDE MESAJ
+                const orientationMsg = document.createElement('div');
+                orientationMsg.textContent = "📱 Ekranı çevirdin! ❤️";
+                orientationMsg.style.cssText = `
+                    position: fixed;
+                    left: 50%;
+                    top: 50%;
+                    transform: translate(-50%, -50%);
+                    background: rgba(255, 105, 180, 0.9);
+                    color: white;
+                    padding: 15px 25px;
+                    border-radius: 20px;
+                    font-weight: bold;
+                    font-size: 1.2em;
+                    z-index: 1001;
+                    animation: float 1.5s ease-out forwards;
+                `;
+                
+                document.body.appendChild(orientationMsg);
+                setTimeout(() => orientationMsg.remove(), 1500);
+            }, 300);
+        }
+        
+        // GLOBAL TOUCH
+        function handleGlobalTouch(e) {
+            // BOŞ ALANA DOKUNUNCA
+            if (e.target === document.body || e.target.classList.contains('container')) {
+                const touch = e.touches[0];
+                const x = touch.clientX;
+                const y = touch.clientY;
+                
+                // YENİ KALP OLUŞTUR
+                const heart = new MobileHeart(x - 30, y - 30, 0);
+                document.getElementById('heartsContainer').appendChild(heart.element);
+                hearts.push(heart);
+                
+                // EKRAN KENARINA GİTTİYSE
+                if (hearts.length > MOBILE_MAX_HEARTS * 3) {
+                    hearts[0].element.remove();
+                    hearts.shift();
+                }
+            }
+        }
+        
+        // PWA İÇİN META TAG
+        if ('serviceWorker' in navigator && location.protocol === 'https:') {
+            window.addEventListener('load', () => {
+                navigator.serviceWorker.register('/sw.js').catch(() => {});
+            });
+        }
+        
+        // BAŞLAT
+        window.addEventListener('load', init);
+        
+        // ONLINE/OFFLINE DURUMU
+        window.addEventListener('online', () => {
+            console.log('Online - Kalpler atıyor! ❤️');
+        });
+        
+        window.addEventListener('offline', () => {
+            console.log('Offline - Kalpler bekliyor...');
+        });
+        
+        // IOS FIX: TOUCH SCROLL ENGELLEME
+        document.addEventListener('touchmove', function(e) {
+            if (e.target.classList.contains('heart')) {
+                e.preventDefault();
+            }
+        }, { passive: false });
+    </script>
+</body>
+</html>
